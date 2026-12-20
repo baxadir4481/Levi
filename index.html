@@ -99,6 +99,7 @@ svg{display:block}
     <p id="err" class="note" style="color:#fecaca;margin:0 0 10px"></p>
     <button id="save" class="full">Ishchi sifatida saqlash</button>
     <button class="sec full" id="del" style="display:none;margin-top:10px">Ishchilikdan chiqish</button>
+    <p class="note">Oxirgi faollik vaqtingiz (masalan, "5 daqiqa oldin") boshqalarga ko‘rinadi. 30 kun kirmasangiz, profilingiz qidiruvdan yashiriladi.</p>
   </div>
 </section>
 </div>
@@ -168,10 +169,10 @@ function badge(){var n=OB.filter(function(o){return o.st==="accepted"}).length+O
 function chips(){$("chips").innerHTML=["Hammasi"].concat(jobs).map(function(t){var v=t==="Hammasi"?"":t;return '<button class="chip'+(v===tag?' on':'')+'" data-act="chip" data-t="'+esc(v)+'">'+esc(t)+'</button>'}).join("")}
 function render(){chips();
   var q=($("q").value.trim()||tag).toLowerCase();
-  var it=W.filter(function(w){return w.id!==uid&&(!loc.v||w.v===loc.v)&&(!loc.t||w.t===loc.t)&&(!q||(w.j||"").toLowerCase().indexOf(q)>-1)});
+  var it=uniq(W).filter(function(w){return w.id!==uid&&fresh(w)&&(!loc.v||w.v===loc.v)&&(!loc.t||w.t===loc.t)&&(!q||(w.j||"").toLowerCase().indexOf(q)>-1)});
   it.sort(function(a,b){var x=dist(a),y=dist(b);return (x==null?1e9:x)-(y==null?1e9:y)});
   $("list").innerHTML=msg?'<div class="empty">'+esc(msg)+'</div>':it.length?it.map(function(w){var d=dist(w);
-    return '<div class="row2" data-act="open" data-id="'+esc(w.id)+'"><div class="av">'+av(w)+'</div><div class="info"><b>'+esc(w.j)+'</b><span>'+w.a+' yosh • '+esc(w.t||w.v||"")+(d!=null?' • '+km(d):'')+'</span>'+rate(w)+'</div><div class="rt"><b>'+fmt(w.pr)+'</b><small>so‘m/'+w.u+'</small></div></div>'}).join(""):'<div class="empty">Bu hududda hozircha ishchi yo‘q.<br>Birinchi bo‘lib ishchi sifatida ro‘yxatdan o‘ting.</div>';
+    return '<div class="row2" data-act="open" data-id="'+esc(w.id)+'"><div class="av">'+av(w)+'</div><div class="info"><b>'+esc(w.j)+'</b><span>'+w.a+' yosh • '+esc(w.t||w.v||"")+(d!=null?' • '+km(d):'')+'</span>'+rate(w)+lastTxt(w)+'</div><div class="rt"><b>'+fmt(w.pr)+'</b><small>so‘m/'+w.u+'</small></div></div>'}).join(""):'<div class="empty">Bu hududda hozircha ishchi yo‘q.<br>Birinchi bo‘lib ishchi sifatida ro‘yxatdan o‘ting.</div>';
   $("locn").textContent=loc.v?"Hudud: "+(loc.t?loc.t+", ":"")+loc.v:"Butun O‘zbekiston bo‘yicha ko‘rsatilmoqda."}
 function ordOf(w){return OB.filter(function(o){return o.wid===w.id&&(o.st==="pending"||o.st==="accepted")})[0]}
 function drawDetail(){var w=byId(cur);if(!w){show("home");return}var o=ordOf(w),b,d=dist(w);
@@ -180,7 +181,7 @@ function drawDetail(){var w=byId(cur);if(!w){show("home");return}var o=ordOf(w),
   else b='<button class="full" data-act="pick">Band qilish</button>';
   var tgb=w.tu?'<button class="sec full" data-act="tg" data-u="'+esc(w.tu)+'">Telegramda yozish</button>':'';
   $("dv").innerHTML='<div class="hero glass"><div class="av big">'+av(w)+'</div><h2>'+esc(w.n)+'</h2><span>'+esc(w.j)+'</span><p>'+rate(w)+'</p></div>'
-  +'<div class="group glass" style="margin:12px 0"><div class="kv"><span>Yosh</span><b>'+w.a+'</b></div><div class="kv"><span>Hudud</span><b>'+esc(place(w))+'</b></div>'+(d!=null?'<div class="kv"><span>Masofa</span><b>'+km(d)+'</b></div>':'')+'<div class="kv"><span>Narx</span><b>'+fmt(w.pr)+' so‘m/'+w.u+'</b></div><div class="kv"><span>Telefon</span><b>'+esc(w.p)+'</b></div><div class="kv"><span>Baholangan ishlar</span><b>'+rs(w).length+'</b></div><div class="kv"><span>O‘rtacha baho</span><b>'+(rs(w).length?avg(w).toFixed(1)+' / 5':'Hali yo‘q')+'</b></div></div>'
+  +'<div class="group glass" style="margin:12px 0"><div class="kv"><span>Yosh</span><b>'+w.a+'</b></div><div class="kv"><span>Hudud</span><b>'+esc(place(w))+'</b></div>'+(d!=null?'<div class="kv"><span>Masofa</span><b>'+km(d)+'</b></div>':'')+'<div class="kv"><span>Narx</span><b>'+fmt(w.pr)+' so‘m/'+w.u+'</b></div><div class="kv"><span>Telefon</span><b>'+esc(w.p)+'</b></div>'+(ago(w)?'<div class="kv"><span>Oxirgi faollik</span><b>'+dot(w)+ago(w)+'</b></div>':'')+'<div class="kv"><span>Baholangan ishlar</span><b>'+rs(w).length+'</b></div><div class="kv"><span>O‘rtacha baho</span><b>'+(rs(w).length?avg(w).toFixed(1)+' / 5':'Hali yo‘q')+'</b></div></div>'
   +'<div style="display:grid;gap:10px">'+b+'<a class="btn" href="tel:'+esc(w.p)+'">Qo‘ng‘iroq qilish</a>'+tgb+'</div>'}
 var SB={pending:["Ishchi javobini kutmoqda",""],accepted:["Ishchi qabul qildi, ish jarayonida","go"],rejected:["Ishchi rad etdi","no"],done:["Tugadi","ok"]};
 var SW={pending:["Javobingizni kutmoqda",""],accepted:["Ish jarayonida","go"],rejected:["Rad etdingiz","no"],done:["Tugadi","ok"]};
@@ -244,11 +245,21 @@ $("save").onclick=function(){
   if(!db||!uid){$("err").textContent="Server hali ulanmagan. Birozdan keyin urinib ko‘ring.";return}
   var n=$("fn").value.trim(),a=+$("fa").value,p=$("fp").value.trim(),j=$("fj").value.trim(),pr=+$("fpr").value,v=$("fv").value,t=$("ft").value;
   if(!n||!j||p.length<9||a<16||a>80||!(pr>0)||!v||!t){$("err").textContent="Ism, yosh (16–80), telefon, viloyat, tuman, kasb va narxni to‘ldiring.";return}
-  var d={n:n,a:a,p:p,j:j,pr:pr,u:unit,e:selEm,ph:photo,v:v,t:t,tu:(TU&&TU.username)||"",tid:TU?TU.id:0};
+  var d={n:n,a:a,p:p,j:j,pr:pr,u:unit,e:selEm,ph:photo,v:v,t:t,tu:(TU&&TU.username)||"",tid:TU?TU.id:0,seen:firebase.firestore.FieldValue.serverTimestamp()};lastBeat=Date.now();
   if(pos&&!pos.def){d.lat=pos.lat;d.lng=pos.lng}
   db.collection("workers").doc(uid).set(d).then(function(){hap();show("home");render()}).catch(function(er){$("err").textContent=er.message})};
 $("del").onclick=function(){db.collection("workers").doc(uid).delete().then(function(){show("home");render()}).catch(function(er){warn(er.message)})};
 
+var STALE=30*86400,lastBeat=0;
+function seenSec(w){return w.seen&&w.seen.seconds?w.seen.seconds:0}
+function fresh(w){var q=seenSec(w);return !q||(Date.now()/1000-q)<STALE}
+function ago(w){var q=seenSec(w);if(!q)return"";var d=Date.now()/1000-q;if(d<300)return"Onlayn";if(d<3600)return Math.floor(d/60)+" daqiqa oldin";if(d<86400)return Math.floor(d/3600)+" soat oldin";if(d<172800)return"Kecha";return Math.floor(d/86400)+" kun oldin"}
+function dot(w){return ago(w)==="Onlayn"?'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:5px"></i>':""}
+function lastTxt(w){var a=ago(w);return a?'<span style="font-size:13px">'+dot(w)+a+'</span>':""}
+function uniq(a){var m={},o=[];a.slice().sort(function(x,y){return seenSec(y)-seenSec(x)}).forEach(function(w){if(w.tid){if(m[w.tid])return;m[w.tid]=1}o.push(w)});return o}
+function beat(){var m=mine();if(!db||!uid||!m)return;var n=Date.now();if(n-lastBeat<180000)return;lastBeat=n;db.collection("workers").doc(uid).update({seen:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)beat()});
+setInterval(beat,240000);
 function getPos(){
   function fin(p){if(p){pos=p;refresh()}}
   function geo(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){fin({lat:p.coords.latitude,lng:p.coords.longitude})},function(){},{timeout:8000})}
@@ -256,7 +267,7 @@ function getPos(){
   if(L){try{L.init(function(){if(L.isLocationAvailable){L.getLocation(function(l){if(l)fin({lat:l.latitude,lng:l.longitude});else geo()})}else geo()})}catch(e){geo()}}else geo()}
 function listen(){
   var e=function(er){msg="Xatolik: "+er.message;refresh()};
-  db.collection("workers").onSnapshot(function(s){W=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});msg="";refresh()},e);
+  db.collection("workers").onSnapshot(function(s){W=s.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});x.id=d.id;return x});msg="";refresh();beat()},e);
   db.collection("reviews").onSnapshot(function(s){RV=s.docs.map(function(d){return d.data()});refresh()},e);
   db.collection("orders").where("by","==",uid).onSnapshot(function(s){OB=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});refresh()},e);
   db.collection("orders").where("wid","==",uid).onSnapshot(function(s){OW=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});refresh()},e)}
