@@ -5,6 +5,9 @@
 <title>Levi</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{--glass:rgba(255,255,255,.13);--glass2:rgba(255,255,255,.2);--dk:rgba(24,10,60,.5);--bd:rgba(255,255,255,.24);--hair:rgba(255,255,255,.14);--tx:#fff;--mut:rgba(255,255,255,.72);--pr:#e9d5ff;--star:#fbbf24;--grad:linear-gradient(135deg,#8b5cf6,#d946ef);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -14,14 +17,16 @@ background:radial-gradient(55% 30% at 95% 0%,rgba(217,70,239,.5),transparent 70%
 .wrap{max-width:480px;margin:0 auto;padding:0 16px 100px}
 .glass{background:var(--glass);border:1px solid var(--bd);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
 .nav{position:sticky;top:0;z-index:5;margin:0 -16px 10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(40,10,90,.4);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--hair)}
-h1{margin:0;font-size:28px;letter-spacing:-.5px;font-weight:800}
+h1{margin:0;font-size:28px;letter-spacing:-.5px;font-weight:800}h3{margin:16px 4px 8px;font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;background:var(--grad);color:#fff;font-weight:700}
 button.sec{background:var(--glass2);font-weight:600;padding:8px 14px;border-radius:999px;font-size:15px}
 button.full{width:100%}button:active{opacity:.7}
 a.btn{display:block;text-align:center;text-decoration:none;color:#fff;background:var(--glass2);border-radius:14px;padding:12px;font-weight:600;border:1px solid var(--bd)}
-input{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--dk);color:#fff;margin:4px 0 12px;outline:none}
-input:focus{border-color:#d8b4fe;box-shadow:0 0 0 3px rgba(216,180,254,.3)}input::placeholder{color:var(--mut)}
+input,select{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--dk);color:#fff;margin:4px 0 12px;outline:none}
+select{appearance:none;-webkit-appearance:none}select:disabled{opacity:.5}select option{background:#2a1260;color:#fff}
+input:focus,select:focus{border-color:#d8b4fe;box-shadow:0 0 0 3px rgba(216,180,254,.3)}input::placeholder{color:var(--mut)}
 label{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-left:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 14px;border-radius:999px;font-size:15px;font-weight:600;background:var(--glass2);color:#fff;border:1px solid var(--bd)}
 .chip.on{background:#fff;color:#4c1d95;border-color:transparent}
@@ -36,16 +41,14 @@ label{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.4
 svg{display:block}
 .hide{display:none!important}
 .note{font-size:12px;color:var(--mut);margin:12px 4px 0}
-.rng{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:16px;margin-bottom:12px}
-.rng input{margin:0;padding:0;border:0;background:none;box-shadow:none}input[type=range]{accent-color:#e9d5ff}
-.empty{text-align:center;color:var(--mut);padding:36px 0}
+.empty{text-align:center;color:var(--mut);padding:36px 16px}
 .pad{padding:16px;border-radius:20px}
 .hero{text-align:center;padding:22px 16px 16px;border-radius:24px}.hero .av{margin:0 auto 10px}.hero h2{margin:0;font-size:22px}.hero span{color:var(--pr);font-size:16px;font-weight:600}.hero p{margin:6px 0 0}
-.kv{display:flex;justify-content:space-between;padding:12px 16px}.kv+.kv{border-top:1px solid var(--hair)}.kv span{color:var(--mut)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 16px}.kv+.kv{border-top:1px solid var(--hair)}.kv span{color:var(--mut)}.kv b{text-align:right}
 .em{width:46px;height:46px;font-size:26px;padding:0;border-radius:50%;background:var(--glass2);border:1.5px solid transparent}.em.on{border-color:#fff}
 .seg{display:flex;background:var(--dk);border-radius:12px;padding:3px;margin:4px 0 12px}.seg button{flex:1;background:none;color:var(--mut);padding:8px;border-radius:10px}.seg button.on{background:var(--glass2);color:#fff}
 .oc{padding:14px;border-radius:20px;margin-bottom:12px}.oc .top{display:flex;gap:12px;align-items:center}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--glass2)}.badge.ok{background:#16a34a}.badge.go{background:#7c3aed}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--glass2)}.badge.ok{background:#16a34a}.badge.go{background:#7c3aed}.badge.no{background:#b91c1c}
 .acts{display:grid;gap:8px;margin-top:12px}
 .stars{display:flex;justify-content:center;gap:8px;margin:12px 0}.stars button{background:none;padding:2px;color:rgba(255,255,255,.35)}.stars button.on{color:var(--star)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(40,10,90,.55);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-top:1px solid var(--hair)}
@@ -58,9 +61,10 @@ svg{display:block}
 
 <section id="home">
   <div class="nav"><h1>Levi</h1><span id="hi" style="color:var(--mut);font-size:14px"></span></div>
+  <label>Qayerdan ishchi kerak?</label>
+  <div class="two"><select id="sv"></select><select id="st"></select></div>
   <input id="q" placeholder="Nima ish kerak? (quruvchi, haydovchi...)">
   <div class="chips" id="chips"></div>
-  <div class="rng glass"><span id="rl" style="min-width:100px">Masofa: 10 km</span><input id="r" type="range" min="1" max="50" value="10"></div>
   <div id="list" class="group glass"></div>
   <p class="note" id="locn"></p>
 </section>
@@ -85,6 +89,8 @@ svg{display:block}
     <label>Ism</label><input id="fn">
     <label>Yosh</label><input id="fa" type="number" inputmode="numeric">
     <label>Telefon</label><input id="fp" type="tel" placeholder="+998901234567">
+    <label>Qayerda ishlaysiz?</label>
+    <div class="two"><select id="fv"></select><select id="ft"></select></div>
     <label>Qanday ish qilasiz?</label>
     <input id="fj" placeholder="Ro‘yxatdan tanlang yoki o‘zingiz yozing">
     <div class="grid" id="jobs"></div>
@@ -93,7 +99,6 @@ svg{display:block}
     <p id="err" class="note" style="color:#fecaca;margin:0 0 10px"></p>
     <button id="save" class="full">Ishchi sifatida saqlash</button>
     <button class="sec full" id="del" style="display:none;margin-top:10px">Ishchilikdan chiqish</button>
-    <p class="note">Joylashuvingiz saqlanadi, lekin boshqalarga faqat masofa ko‘rinadi.</p>
   </div>
 </section>
 </div>
@@ -105,108 +110,166 @@ svg{display:block}
 </nav>
 
 <script>
+/* ====== 1) FIREBASE SOZLAMASI: README.txt dagi 3-qadamdan olingan qiymatlarni shu yerga qo'ying ====== */
+var CFG={apiKey:"AIzaSyBcmLPFEZ57qiro-H3ugggq-6EAHH9aD6w",authDomain:"levi-96896.firebaseapp.com",projectId:"levi-96896",appId:"1:1066368696580:web:7eda7fb5b7b879ea7a1051"};
+
+var REG={
+"Toshkent shahri":"Bektemir,Chilonzor,Mirobod,Mirzo Ulug‘bek,Olmazor,Sergeli,Shayxontohur,Uchtepa,Yakkasaroy,Yangihayot,Yashnobod,Yunusobod",
+"Toshkent viloyati":"Angren,Bekobod,Bo‘ka,Bo‘stonliq,Chinoz,Chirchiq,Ohangaron,Olmaliq,Nurafshon,Oqqo‘rg‘on,Parkent,Piskent,Qibray,Quyi Chirchiq,O‘rta Chirchiq,Toshkent tumani,Yangiyo‘l,Yuqori Chirchiq,Zangiota",
+"Andijon viloyati":"Andijon shahri,Andijon tumani,Asaka,Baliqchi,Bo‘z,Buloqboshi,Izboskan,Jalaquduq,Xo‘jaobod,Xonobod,Marhamat,Oltinko‘l,Paxtaobod,Shahrixon,Qo‘rg‘ontepa,Ulug‘nor",
+"Buxoro viloyati":"Buxoro shahri,Buxoro tumani,G‘ijduvon,Jondor,Kogon,Olot,Peshku,Qorako‘l,Qorovulbozor,Romitan,Shofirkon,Vobkent",
+"Farg‘ona viloyati":"Farg‘ona shahri,Marg‘ilon,Qo‘qon,Quvasoy,Beshariq,Bog‘dod,Buvayda,Dang‘ara,Farg‘ona tumani,Furqat,Oltiariq,O‘zbekiston tumani,Qo‘shtepa,Quva,Rishton,So‘x,Toshloq,Uchko‘prik,Yozyovon",
+"Jizzax viloyati":"Jizzax shahri,Arnasoy,Baxmal,Do‘stlik,Forish,G‘allaorol,Sharof Rashidov,Mirzacho‘l,Paxtakor,Yangiobod,Zafarobod,Zarbdor,Zomin",
+"Xorazm viloyati":"Urganch shahri,Xiva,Bog‘ot,Gurlan,Qo‘shko‘pir,Shovot,Urganch tumani,Xazorasp,Xonqa,Yangiariq,Yangibozor,Tuproqqal‘a",
+"Namangan viloyati":"Namangan shahri,Chortoq,Chust,Davlatobod,Kosonsoy,Mingbuloq,Namangan tumani,Norin,Pop,To‘raqo‘rg‘on,Uchqo‘rg‘on,Uychi,Yangiqo‘rg‘on",
+"Navoiy viloyati":"Navoiy shahri,Zarafshon,Karmana,Konimex,Navbahor,Nurota,Qiziltepa,Tomdi,Uchquduq,Xatirchi",
+"Qashqadaryo viloyati":"Qarshi shahri,Shahrisabz,Chiroqchi,Dehqonobod,G‘uzor,Kasbi,Kitob,Koson,Ko‘kdala,Mirishkor,Muborak,Nishon,Qamashi,Qarshi tumani,Yakkabog‘",
+"Qoraqalpog‘iston":"Nukus shahri,Amudaryo,Beruniy,Bo‘zatov,Chimboy,Ellikqal‘a,Kegeyli,Mo‘ynoq,Nukus tumani,Qanliko‘l,Qorao‘zak,Qo‘ng‘irot,Shumanay,Taxiatosh,Taxtako‘pir,To‘rtko‘l,Xo‘jayli",
+"Samarqand viloyati":"Samarqand shahri,Bulung‘ur,Jomboy,Ishtixon,Kattaqo‘rg‘on,Narpay,Nurobod,Oqdaryo,Pastdarg‘om,Paxtachi,Payariq,Qo‘shrabot,Samarqand tumani,Toyloq,Urgut",
+"Sirdaryo viloyati":"Guliston shahri,Shirin,Yangiyer,Boyovut,Guliston tumani,Mirzaobod,Oqoltin,Sardoba,Sayxunobod,Sirdaryo tumani,Xovos",
+"Surxondaryo viloyati":"Termiz shahri,Angor,Bandixon,Boysun,Denov,Jarqo‘rg‘on,Muzrabot,Oltinsoy,Qiziriq,Qumqo‘rg‘on,Sariosiyo,Sherobod,Sho‘rchi,Termiz tumani,Uzun"};
+
 var tg=window.Telegram&&window.Telegram.WebApp;
 try{tg.ready();tg.expand();tg.setHeaderColor("#3b0f8c");tg.setBackgroundColor("#3b0f8c")}catch(e){}
 var TU=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||null;
 function hap(){try{tg.HapticFeedback.notificationOccurred("success")}catch(e){}}
+function warn(t){try{tg.showAlert(t)}catch(e){alert(t)}}
 
 var jobs=["Quruvchi","Haydovchi","Elektrik","Santexnik","Duradgor","Payvandchi","Bo‘yoqchi","Plitkachi","Usta","Mexanik","Bog‘bon","Yuk tashuvchi","Kuryer","Tozalovchi","Oshpaz","Enaga","Repetitor","Sartarosh","Fotograf"];
 var emo=["👷","👨‍🔧","👩‍🔧","🧑‍🌾","🧑‍🍳","🧑‍🏫","🧑‍💼","👨‍🎨","😎","🙂","😊","💪","🔥","⚡","🚀","🌟"];
-var pos=null,S={workers:[],orders:[],me:null,nid:100};
-var tag="",selEm="🙂",photo="",unit="kun",cur=null;
-
-// ===== Ma'lumotlar qatlami: hozircha telefon xotirasida. Keyin server (Supabase) bilan almashtiriladi =====
-function load(){try{var s=JSON.parse(localStorage.getItem("levi_v1")||"null");if(s&&s.workers)S=s}catch(e){}if(!S.workers.length)seed()}
-function save(){try{localStorage.setItem("levi_v1",JSON.stringify(S))}catch(e){}}
-function seed(){
-  var D=[["Aziz Karimov",28,"Quruvchi",200000,"kun","+998901110001","👷",[5,5,4,5,5,4,5],1.2],["Dilshod Rahimov",35,"Haydovchi",60000,"soat","+998901110002","😎",[4,5,4,4],2.4],["Sardor Aliyev",24,"Elektrik",50000,"soat","+998901110003","⚡",[5,5,5],3.1],["Bobur Usmonov",31,"Santexnik",180000,"kun","+998901110004","👨‍🔧",[3,4,4,5,4],4.8],["Jasur Tursunov",22,"Yuk tashuvchi",120000,"kun","+998901110005","💪",[],6.5],["Madina Yusupova",27,"Oshpaz",150000,"kun","+998901110006","🧑‍🍳",[5,5,5,4,5,5],9.7],["Rustam Qodirov",29,"Bog‘bon",130000,"kun","+998901110007","🧑‍🌾",[4,4],14],["Ulug‘bek Sodiqov",33,"Haydovchi",70000,"soat","+998901110008","🙂",[5,4,5],27]];
-  S.workers=D.map(function(d,i){var ang=i*.9+.3,c=Math.cos(pos.lat*Math.PI/180);
-    return {id:i+1,n:d[0],a:d[1],j:d[2],pr:d[3],u:d[4],p:d[5],e:d[6],r:d[7],lat:pos.lat+d[8]*Math.sin(ang)/111,lng:pos.lng+d[8]*Math.cos(ang)/(111*c)}});
-  save()}
-function getPos(cb){var done=false;
-  function fin(p){if(done)return;done=true;pos=p||{lat:41.2995,lng:69.2401,def:1};cb()}
-  function geo(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){fin({lat:p.coords.latitude,lng:p.coords.longitude})},function(){fin(null)},{timeout:8000});else fin(null)}
-  var L=tg&&tg.LocationManager;
-  if(L){try{L.init(function(){if(L.isLocationAvailable){L.getLocation(function(l){if(l)fin({lat:l.latitude,lng:l.longitude});else geo()})}else geo()})}catch(e){geo()}}else geo();
-  setTimeout(function(){fin(null)},10000)}
+var db=null,uid=null,pos=null,W=[],RV=[],OB=[],OW=[],msg="Yuklanmoqda...";
+var tag="",selEm="🙂",photo="",unit="kun",cur=null,RT={},loc={v:"",t:""};
+try{loc=JSON.parse(localStorage.getItem("levi_loc")||"null")||loc}catch(e){}
 
 function $(i){return document.getElementById(i)}
-function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
 function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
-function byId(id){return S.workers.filter(function(w){return w.id===id})[0]}
-function dist(w){var R=6371,r=Math.PI/180,a=(w.lat-pos.lat)*r,b=(w.lng-pos.lng)*r,x=Math.sin(a/2)*Math.sin(a/2)+Math.cos(pos.lat*r)*Math.cos(w.lat*r)*Math.sin(b/2)*Math.sin(b/2);return 2*R*Math.asin(Math.sqrt(x))}
-function kmTxt(w){var k=dist(w);return k<1?Math.max(10,Math.round(k*100)*10)+" m":k.toFixed(1)+" km"}
-function av(w){return w.ph?'<img alt="" src="'+w.ph+'">':w.e}
+function byId(id){return W.filter(function(w){return w.id===id})[0]}
+function mine(){return uid?byId(uid):null}
+function rs(w){return RV.filter(function(x){return x.wid===w.id}).map(function(x){return x.stars})}
+function avg(w){var a=rs(w);return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
 var STAR='<svg width="SZ" height="SZ" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z" fill="currentColor"/></svg>';
 function star(z){return STAR.replace(/SZ/g,z)}
-function avg(w){return w.r.length?w.r.reduce(function(a,b){return a+b},0)/w.r.length:0}
-function rate(w){return w.r.length?'<span class="rate">'+star(15)+avg(w).toFixed(1)+' <i>('+w.r.length+')</i></span>':'<span class="rate" style="color:var(--mut)">Yangi</span>'}
+function rate(w){var a=rs(w);return a.length?'<span class="rate">'+star(15)+avg(w).toFixed(1)+' <i>('+a.length+')</i></span>':'<span class="rate" style="color:var(--mut)">Yangi</span>'}
+function av(w){return w.ph?'<img alt="" src="'+w.ph+'">':w.e}
+function dist(w){if(!pos||pos.def||w.lat==null)return null;var R=6371,r=Math.PI/180,a=(w.lat-pos.lat)*r,b=(w.lng-pos.lng)*r,x=Math.sin(a/2)*Math.sin(a/2)+Math.cos(pos.lat*r)*Math.cos(w.lat*r)*Math.sin(b/2)*Math.sin(b/2);return 2*R*Math.asin(Math.sqrt(x))}
+function km(d){return d<1?Math.max(10,Math.round(d*100)*10)+" m":d.toFixed(1)+" km"}
+function place(w){return [w.t,w.v].filter(Boolean).join(", ")}
+function ts(o){return o.ts&&o.ts.seconds?o.ts.seconds:9e9}
+
+function fillV(el,first,val){el.innerHTML='<option value="">'+first+'</option>'+Object.keys(REG).map(function(v){return '<option'+(v===val?' selected':'')+'>'+v+'</option>'}).join("")}
+function fillT(el,v,first,val){el.innerHTML='<option value="">'+first+'</option>'+(v?REG[v].split(",").map(function(t){return '<option'+(t===val?' selected':'')+'>'+t+'</option>'}).join(""):"");el.disabled=!v}
+function saveLoc(){try{localStorage.setItem("levi_loc",JSON.stringify(loc))}catch(e){}}
+
 function show(id){["home","detail","orders","form"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});
   var t={home:"home",detail:"home",orders:"orders",form:"form"}[id];
   ["home","orders","form"].forEach(function(k){$("t-"+k).classList.toggle("on",k===t)});window.scrollTo(0,0)}
-function badge(){var n=S.orders.filter(function(o){return o.st!=="done"}).length;$("dot").textContent=n;$("dot").classList.toggle("hide",!n)}
+function badge(){var n=OB.filter(function(o){return o.st==="accepted"}).length+OW.filter(function(o){return o.st==="pending"}).length;$("dot").textContent=n;$("dot").classList.toggle("hide",!n)}
 function chips(){$("chips").innerHTML=["Hammasi"].concat(jobs).map(function(t){var v=t==="Hammasi"?"":t;return '<button class="chip'+(v===tag?' on':'')+'" data-act="chip" data-t="'+esc(v)+'">'+esc(t)+'</button>'}).join("")}
-function render(){
-  var q=($("q").value.trim()||tag).toLowerCase(),r=+$("r").value;$("rl").textContent="Masofa: "+r+" km";chips();
-  var it=S.workers.filter(function(w){return w.id!==S.me&&dist(w)<=r&&(!q||w.j.toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return dist(a)-dist(b)});
-  $("list").innerHTML=it.length?it.map(function(w){return '<div class="row2" data-act="open" data-id="'+w.id+'"><div class="av">'+av(w)+'</div><div class="info"><b>'+esc(w.j)+'</b><span>'+w.a+' yosh • '+kmTxt(w)+'</span>'+rate(w)+'</div><div class="rt"><b>'+fmt(w.pr)+'</b><small>so‘m/'+w.u+'</small></div></div>'}).join(""):'<div class="empty">Hozircha ishchi topilmadi</div>';
-  $("locn").textContent=pos.def?"Joylashuvingiz aniqlanmadi, Toshkent markazi ko‘rsatilmoqda.":"Masofa sizning joylashuvingizdan hisoblangan."}
-function ordOf(w){return S.orders.filter(function(o){return o.wid===w.id&&o.st!=="done"})[0]}
-function drawDetail(){var w=byId(cur),o=ordOf(w),b;
-  if(w.id===S.me)b='<p class="note" style="text-align:center">Bu sizning profilingiz</p>';
+function render(){chips();
+  var q=($("q").value.trim()||tag).toLowerCase();
+  var it=W.filter(function(w){return w.id!==uid&&(!loc.v||w.v===loc.v)&&(!loc.t||w.t===loc.t)&&(!q||(w.j||"").toLowerCase().indexOf(q)>-1)});
+  it.sort(function(a,b){var x=dist(a),y=dist(b);return (x==null?1e9:x)-(y==null?1e9:y)});
+  $("list").innerHTML=msg?'<div class="empty">'+esc(msg)+'</div>':it.length?it.map(function(w){var d=dist(w);
+    return '<div class="row2" data-act="open" data-id="'+esc(w.id)+'"><div class="av">'+av(w)+'</div><div class="info"><b>'+esc(w.j)+'</b><span>'+w.a+' yosh • '+esc(w.t||w.v||"")+(d!=null?' • '+km(d):'')+'</span>'+rate(w)+'</div><div class="rt"><b>'+fmt(w.pr)+'</b><small>so‘m/'+w.u+'</small></div></div>'}).join(""):'<div class="empty">Bu hududda hozircha ishchi yo‘q.<br>Birinchi bo‘lib ishchi sifatida ro‘yxatdan o‘ting.</div>';
+  $("locn").textContent=loc.v?"Hudud: "+(loc.t?loc.t+", ":"")+loc.v:"Butun O‘zbekiston bo‘yicha ko‘rsatilmoqda."}
+function ordOf(w){return OB.filter(function(o){return o.wid===w.id&&(o.st==="pending"||o.st==="accepted")})[0]}
+function drawDetail(){var w=byId(cur);if(!w){show("home");return}var o=ordOf(w),b,d=dist(w);
+  if(w.id===uid)b='<p class="note" style="text-align:center">Bu sizning profilingiz</p>';
   else if(o)b='<button class="full" data-act="tab" data-v="orders">Buyurtmani ko‘rish</button>';
   else b='<button class="full" data-act="pick">Band qilish</button>';
   var tgb=w.tu?'<button class="sec full" data-act="tg" data-u="'+esc(w.tu)+'">Telegramda yozish</button>':'';
   $("dv").innerHTML='<div class="hero glass"><div class="av big">'+av(w)+'</div><h2>'+esc(w.n)+'</h2><span>'+esc(w.j)+'</span><p>'+rate(w)+'</p></div>'
-  +'<div class="group glass" style="margin:12px 0"><div class="kv"><span>Yosh</span><b>'+w.a+'</b></div><div class="kv"><span>Masofa</span><b>'+kmTxt(w)+'</b></div><div class="kv"><span>Narx</span><b>'+fmt(w.pr)+' so‘m/'+w.u+'</b></div><div class="kv"><span>Telefon</span><b>'+esc(w.p)+'</b></div><div class="kv"><span>Baholangan ishlar</span><b>'+w.r.length+'</b></div><div class="kv"><span>O‘rtacha baho</span><b>'+(w.r.length?avg(w).toFixed(1)+' / 5':'Hali yo‘q')+'</b></div></div>'
+  +'<div class="group glass" style="margin:12px 0"><div class="kv"><span>Yosh</span><b>'+w.a+'</b></div><div class="kv"><span>Hudud</span><b>'+esc(place(w))+'</b></div>'+(d!=null?'<div class="kv"><span>Masofa</span><b>'+km(d)+'</b></div>':'')+'<div class="kv"><span>Narx</span><b>'+fmt(w.pr)+' so‘m/'+w.u+'</b></div><div class="kv"><span>Telefon</span><b>'+esc(w.p)+'</b></div><div class="kv"><span>Baholangan ishlar</span><b>'+rs(w).length+'</b></div><div class="kv"><span>O‘rtacha baho</span><b>'+(rs(w).length?avg(w).toFixed(1)+' / 5':'Hali yo‘q')+'</b></div></div>'
   +'<div style="display:grid;gap:10px">'+b+'<a class="btn" href="tel:'+esc(w.p)+'">Qo‘ng‘iroq qilish</a>'+tgb+'</div>'}
-var ST={pending:["Ishchi javobini kutmoqda",""],accepted:["Ishchi qabul qildi, ish jarayonida","go"],done:["Tugadi","ok"]};
-function drawOrders(){badge();
-  $("ol").innerHTML=S.orders.length?S.orders.map(function(o,i){return i}).reverse().map(function(i){var o=S.orders[i],w=byId(o.wid),a="";if(!w)return"";
-    if(o.st==="pending")a='<button class="sec" data-act="accept" data-i="'+i+'">Demo: ishchi qabul qildi</button>';
-    if(o.st==="accepted")a=o.rating?'<p style="margin:0;text-align:center;color:var(--mut)">Ishchini baholang</p><div class="stars">'+[1,2,3,4,5].map(function(n){return '<button class="'+(n<=(o.sv||0)?'on':'')+'" data-act="star" data-i="'+i+'" data-v="'+n+'">'+star(38)+'</button>'}).join("")+'</div><button data-act="send" data-i="'+i+'">'+(o.sv?'Bahoni yuborish':'Yulduzni tanlang')+'</button>':'<button data-act="finish" data-i="'+i+'">Ish tugadi, baho berish</button>';
-    var r=o.st==="done"?'<p class="rate" style="margin:10px 0 0">Siz bergan baho: '+star(15)+o.stars+'</p>':'';
-    return '<div class="oc glass"><div class="top"><div class="av sm">'+av(w)+'</div><div class="info"><b>'+esc(w.j)+'</b><span>'+esc(w.n)+' • '+fmt(w.pr)+' so‘m/'+w.u+'</span></div></div><p style="margin:10px 0 0"><span class="badge '+ST[o.st][1]+'">'+ST[o.st][0]+'</span></p>'+r+(a?'<div class="acts">'+a+'</div>':'')+'</div>'}).join(""):'<div class="empty">Hali buyurtma yo‘q.<br>Ishchini band qiling, shu yerda ko‘rinadi.</div>'}
+var SB={pending:["Ishchi javobini kutmoqda",""],accepted:["Ishchi qabul qildi, ish jarayonida","go"],rejected:["Ishchi rad etdi","no"],done:["Tugadi","ok"]};
+var SW={pending:["Javobingizni kutmoqda",""],accepted:["Ish jarayonida","go"],rejected:["Rad etdingiz","no"],done:["Tugadi","ok"]};
+function outCard(o){var w=byId(o.wid);if(!w)return"";var a="",r=RT[o.id]||{};
+  if(o.st==="accepted")a=r.rating?'<p style="margin:0;text-align:center;color:var(--mut)">Ishchini baholang</p><div class="stars">'+[1,2,3,4,5].map(function(n){return '<button class="'+(n<=(r.sv||0)?'on':'')+'" data-act="star" data-id="'+o.id+'" data-v="'+n+'">'+star(38)+'</button>'}).join("")+'</div><button data-act="send" data-id="'+o.id+'">'+(r.sv?'Bahoni yuborish':'Yulduzni tanlang')+'</button>':'<button data-act="finish" data-id="'+o.id+'">Ish tugadi, baho berish</button>';
+  var rr=o.st==="done"&&o.stars?'<p class="rate" style="margin:10px 0 0">Siz bergan baho: '+star(15)+o.stars+'</p>':'';
+  return '<div class="oc glass"><div class="top"><div class="av sm">'+av(w)+'</div><div class="info"><b>'+esc(w.j)+'</b><span>'+esc(w.n)+' • '+fmt(w.pr)+' so‘m/'+w.u+'</span></div></div><p style="margin:10px 0 0"><span class="badge '+SB[o.st][1]+'">'+SB[o.st][0]+'</span></p>'+rr+(a?'<div class="acts">'+a+'</div>':'')+'</div>'}
+function inCard(o){var a="";
+  if(o.st==="pending")a='<button data-act="accept" data-id="'+o.id+'">Qabul qilish</button><button class="sec" data-act="reject" data-id="'+o.id+'">Rad etish</button>';
+  if(o.bt)a+='<button class="sec" data-act="tg" data-u="'+esc(o.bt)+'">Telegramda yozish</button>';
+  var rr=o.st==="done"&&o.stars?'<p class="rate" style="margin:10px 0 0">Sizga berilgan baho: '+star(15)+o.stars+'</p>':'';
+  return '<div class="oc glass"><div class="info"><b>'+esc(o.bn||"Ish beruvchi")+'</b><span>Sizni band qilmoqchi</span></div><p style="margin:10px 0 0"><span class="badge '+SW[o.st][1]+'">'+SW[o.st][0]+'</span></p>'+rr+(a?'<div class="acts">'+a+'</div>':'')+'</div>'}
+function drawOrders(){badge();var h="";
+  var inc=OW.slice().sort(function(a,b){return ts(b)-ts(a)}),out=OB.slice().sort(function(a,b){return ts(b)-ts(a)});
+  if(inc.length)h+='<h3>Menga kelgan so‘rovlar</h3>'+inc.map(inCard).join("");
+  if(out.length)h+='<h3>Men band qilganlar</h3>'+out.map(outCard).join("");
+  $("ol").innerHTML=h||'<div class="empty">'+(msg&&msg!=="Yuklanmoqda..."?esc(msg):'Hali buyurtma yo‘q.<br>Ishchini band qiling, shu yerda ko‘rinadi.')+'</div>'}
+function refresh(){render();drawOrders();if(!$("detail").classList.contains("hide"))drawDetail()}
+
 function drawForm(){var j=$("fj").value.trim(),n=$("fn").value.trim(),a=$("fa").value,pr=+$("fpr").value;
   $("ems").innerHTML=emo.map(function(e){return '<button class="em'+(!photo&&e===selEm?' on':'')+'" data-e="'+e+'">'+e+'</button>'}).join("");
   $("jobs").innerHTML=jobs.map(function(x){return '<button class="chip'+(j.toLowerCase()===x.toLowerCase()?' on':'')+'" data-j="'+esc(x)+'">'+esc(x)+'</button>'}).join("");
   Array.prototype.forEach.call($("seg").children,function(b){b.classList.toggle("on",b.getAttribute("data-u")===unit)});
   $("pv").innerHTML=av({ph:photo,e:selEm});$("pn").textContent=n||"Foydalanuvchi";$("pj").textContent=j||"Kasbni tanlang yoki yozing";
   $("pm").textContent=[a?a+" yosh":"",pr>0?fmt(pr)+" so‘m/"+unit:""].filter(Boolean).join(" • ")}
-function loadForm(){var m=S.me?byId(S.me):null;
+function loadForm(){var m=mine();
   $("fn").value=m?m.n:(TU?((TU.first_name||"")+" "+(TU.last_name||"")).trim():"");$("fa").value=m?m.a:"";$("fp").value=m?m.p:"";$("fj").value=m?m.j:"";$("fpr").value=m?m.pr:"";
-  selEm=m?m.e:"🙂";photo=m?(m.ph||""):"";unit=m?m.u:"kun";$("del").style.display=m?"block":"none";$("err").textContent="";drawForm()}
+  selEm=m?m.e:"🙂";photo=m?(m.ph||""):"";unit=m?m.u:"kun";
+  fillV($("fv"),"Viloyat",m?m.v:loc.v);fillT($("ft"),m?m.v:loc.v,"Tuman",m?m.t:loc.t);
+  $("del").style.display=m?"block":"none";$("err").textContent="";drawForm()}
+
 document.body.onclick=function(e){
   var t=e.target.closest("[data-act]");
-  if(t){var a=t.getAttribute("data-act"),i=+t.getAttribute("data-i");
+  if(t){var a=t.getAttribute("data-act"),id=t.getAttribute("data-id");
     if(a==="chip"){tag=t.getAttribute("data-t");$("q").value="";render()}
-    else if(a==="open"){cur=+t.getAttribute("data-id");drawDetail();show("detail")}
-    else if(a==="pick"){S.orders.push({wid:cur,st:"pending"});save();hap();drawOrders();show("orders")}
+    else if(a==="open"){cur=id;drawDetail();show("detail")}
+    else if(a==="pick"){if(!db||!uid){warn("Server hali ulanmagan");return}
+      db.collection("orders").add({by:uid,wid:cur,st:"pending",bn:TU?TU.first_name||"":"",bt:(TU&&TU.username)||"",ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){hap();drawOrders();show("orders")}).catch(function(er){warn(er.message)})}
     else if(a==="tab"){var v=t.getAttribute("data-v");if(v==="home"){show("home");render()}else if(v==="orders"){drawOrders();show("orders")}else{loadForm();show("form")}}
-    else if(a==="accept"){S.orders[i].st="accepted";save();drawOrders()}
-    else if(a==="finish"){S.orders[i].rating=true;S.orders[i].sv=0;drawOrders()}
-    else if(a==="star"){S.orders[i].sv=+t.getAttribute("data-v");drawOrders()}
-    else if(a==="send"){var o=S.orders[i];if(!o.sv)return;o.st="done";o.stars=o.sv;byId(o.wid).r.push(o.sv);save();hap();drawOrders()}
+    else if(a==="accept"||a==="reject"){db.collection("orders").doc(id).update({st:a==="accept"?"accepted":"rejected"}).then(hap).catch(function(er){warn(er.message)})}
+    else if(a==="finish"){RT[id]={rating:true,sv:0};drawOrders()}
+    else if(a==="star"){RT[id].sv=+t.getAttribute("data-v");drawOrders()}
+    else if(a==="send"){var o=OB.filter(function(x){return x.id===id})[0],sv=RT[id]&&RT[id].sv;if(!o||!sv)return;
+      var b=db.batch();b.set(db.collection("reviews").doc(),{wid:o.wid,by:uid,oid:id,stars:sv});b.update(db.collection("orders").doc(id),{st:"done",stars:sv});
+      b.commit().then(function(){delete RT[id];hap()}).catch(function(er){warn(er.message)})}
     else if(a==="tg"){var u="https://t.me/"+t.getAttribute("data-u");if(tg&&tg.openTelegramLink)tg.openTelegramLink(u);else window.open(u)}
     return}
   var m=e.target.closest(".em");if(m){selEm=m.getAttribute("data-e");photo="";drawForm();return}
   var c=e.target.closest("#jobs .chip");if(c){$("fj").value=c.getAttribute("data-j");drawForm();return}
   var s=e.target.closest("#seg button");if(s){unit=s.getAttribute("data-u");drawForm()}};
 ["fn","fa","fj","fpr"].forEach(function(i){$(i).oninput=drawForm});
-$("q").oninput=function(){tag="";render()};$("r").oninput=render;
+$("q").oninput=function(){tag="";render()};
+$("sv").onchange=function(){loc.v=this.value;loc.t="";saveLoc();fillT($("st"),loc.v,"Hamma tumanlar","");render()};
+$("st").onchange=function(){loc.t=this.value;saveLoc();render()};
+$("fv").onchange=function(){fillT($("ft"),this.value,"Tuman","")};
 $("up").onclick=function(){$("file").click()};
 $("file").onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();
   rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),s=Math.min(im.width,im.height);c.width=c.height=200;
     c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,200,200);photo=c.toDataURL("image/jpeg",.8);drawForm()};im.src=rd.result};rd.readAsDataURL(f)};
-$("save").onclick=function(){var n=$("fn").value.trim(),a=+$("fa").value,p=$("fp").value.trim(),j=$("fj").value.trim(),pr=+$("fpr").value;
-  if(!n||!j||p.length<9||a<16||a>80||!(pr>0)){$("err").textContent="Ism, yosh (16–80), telefon, kasb va narxni to‘ldiring.";return}
-  var m=S.me?byId(S.me):null,r=m?m.r:[];if(m)S.workers=S.workers.filter(function(w){return w!==m});
-  var id=S.me||S.nid++;S.me=id;
-  S.workers.push({id:id,n:n,a:a,p:p,j:j,pr:pr,u:unit,e:selEm,ph:photo,r:r,lat:pos.lat,lng:pos.lng,tu:(TU&&TU.username)||""});
-  save();hap();show("home");render()};
-$("del").onclick=function(){S.workers=S.workers.filter(function(w){return w.id!==S.me});S.me=null;save();show("home");render()};
+$("save").onclick=function(){
+  if(!db||!uid){$("err").textContent="Server hali ulanmagan. Birozdan keyin urinib ko‘ring.";return}
+  var n=$("fn").value.trim(),a=+$("fa").value,p=$("fp").value.trim(),j=$("fj").value.trim(),pr=+$("fpr").value,v=$("fv").value,t=$("ft").value;
+  if(!n||!j||p.length<9||a<16||a>80||!(pr>0)||!v||!t){$("err").textContent="Ism, yosh (16–80), telefon, viloyat, tuman, kasb va narxni to‘ldiring.";return}
+  var d={n:n,a:a,p:p,j:j,pr:pr,u:unit,e:selEm,ph:photo,v:v,t:t,tu:(TU&&TU.username)||"",tid:TU?TU.id:0};
+  if(pos&&!pos.def){d.lat=pos.lat;d.lng=pos.lng}
+  db.collection("workers").doc(uid).set(d).then(function(){hap();show("home");render()}).catch(function(er){$("err").textContent=er.message})};
+$("del").onclick=function(){db.collection("workers").doc(uid).delete().then(function(){show("home");render()}).catch(function(er){warn(er.message)})};
+
+function getPos(){
+  function fin(p){if(p){pos=p;refresh()}}
+  function geo(){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){fin({lat:p.coords.latitude,lng:p.coords.longitude})},function(){},{timeout:8000})}
+  var L=tg&&tg.LocationManager;
+  if(L){try{L.init(function(){if(L.isLocationAvailable){L.getLocation(function(l){if(l)fin({lat:l.latitude,lng:l.longitude});else geo()})}else geo()})}catch(e){geo()}}else geo()}
+function listen(){
+  var e=function(er){msg="Xatolik: "+er.message;refresh()};
+  db.collection("workers").onSnapshot(function(s){W=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});msg="";refresh()},e);
+  db.collection("reviews").onSnapshot(function(s){RV=s.docs.map(function(d){return d.data()});refresh()},e);
+  db.collection("orders").where("by","==",uid).onSnapshot(function(s){OB=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});refresh()},e);
+  db.collection("orders").where("wid","==",uid).onSnapshot(function(s){OW=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});refresh()},e)}
+function init(){
+  if(CFG.apiKey.indexOf("PASTE")===0){msg="Server (Firebase) hali ulanmagan. README.txt dagi 3-qadamni bajaring.";return}
+  try{firebase.initializeApp(CFG);db=firebase.firestore();
+    firebase.auth().onAuthStateChanged(function(u){if(u&&!uid){uid=u.uid;listen()}});
+    firebase.auth().signInAnonymously().catch(function(er){msg="Kirish xatosi: "+er.message;refresh()})
+  }catch(er){msg="Xatolik: "+er.message}}
+
 if(TU&&TU.first_name)$("hi").textContent="Salom, "+TU.first_name;
-getPos(function(){load();render();drawOrders();show("home")});
+fillV($("sv"),"Butun O‘zbekiston",loc.v);fillT($("st"),loc.v,"Hamma tumanlar",loc.t);
+init();render();drawOrders();show("home");getPos();
 </script>
 </body>
 </html>
